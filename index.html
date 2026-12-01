@@ -145,6 +145,16 @@ label.lb{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
 .cempty{margin:auto;text-align:center;color:var(--soft);font-weight:700;padding:20px}
 .cform{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:var(--card);border-top:3px solid var(--line)}
 .cform input{flex:1;height:48px;border-radius:99px;border:2px solid var(--line);background:var(--bg);padding:0 18px;font-size:16px}
+.cemo{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--bg);flex:none;padding:2px;display:flex;align-items:center;justify-content:center}
+.cemo .masc{width:38px}
+.cemo[aria-expanded=true]{border-color:var(--rasp);background:var(--pink)}
+.stkp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px;background:var(--card);border-top:3px solid var(--line)}
+.stkp[hidden]{display:none}
+.stkp button{border:0;background:var(--bg);border-radius:18px;padding:6px 2px 4px;font-size:12px;font-weight:800;color:var(--soft)}
+.stkp .masc{width:100%;max-width:70px}
+.bub.stk{background:none;border:0;padding:0;color:var(--ink)}
+.bub.stk .masc{width:120px}
+.bub.stk time{text-align:center}
 .csend{width:48px;height:48px;border-radius:50%;border:0;background:var(--rasp);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .csend svg{width:22px;height:22px}
 .csend:disabled{opacity:.5}
@@ -227,7 +237,8 @@ label.lb{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
 <section class="chat" id="chat" hidden aria-label="Messagerie">
   <header class="chead"><div id="cmasc"></div><h2 id="cname">Wyame<small>Messages en direct</small></h2><button class="cclose" id="cclose" aria-label="Fermer">✕</button></header>
   <div class="msgs" id="msgs"></div>
-  <form class="cform" id="cform"><input id="cin" maxlength="500" placeholder="Écris un message…" enterkeyhint="send" autocomplete="off" aria-label="Message"><button class="csend" id="csend" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg></button></form>
+  <div class="stkp" id="stkp" hidden></div>
+  <form class="cform" id="cform"><button type="button" class="cemo" id="cemo" aria-label="Stickers" aria-expanded="false"></button><input id="cin" maxlength="500" placeholder="Écris un message…" enterkeyhint="send" autocomplete="off" aria-label="Message"><button class="csend" id="csend" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg></button></form>
 </section>
 <div class="toast" id="toast" role="status"></div>
 <div class="notif" id="notif" hidden role="dialog" aria-modal="true" aria-labelledby="ntitle">
@@ -290,6 +301,39 @@ function face(mood,y){
   <ellipse cx="36" cy="${y+10}" rx="7" ry="4" fill="#ff8fb8" opacity=".75"/><ellipse cx="84" cy="${y+10}" rx="7" ry="4" fill="#ff8fb8" opacity=".75"/>
   <path d="${m}" fill="none" stroke="#4a2338" stroke-width="3" stroke-linecap="round"/>`;
 }
+const STK=[['happy','Content'],['laugh','Mdr'],['love','Amoureux'],['wink',"Clin d'œil"],['surprised','Choqué'],['sad','Triste'],['angry','Fâché'],['sleepy','Dodo']];
+const STKSET=new Set(STK.map(x=>x[0]));
+function faceFor(m,y){return typeof m==='string'?faceE(m,y):face(m,y)}
+function faceE(e,y){
+  const D='#4a2338',st=`fill="none" stroke="${D}" stroke-width="3" stroke-linecap="round"`;
+  const dots=`<circle cx="46" cy="${y}" r="4.5" fill="${D}"/><circle cx="74" cy="${y}" r="4.5" fill="${D}"/><circle cx="47.5" cy="${y-1.5}" r="1.4" fill="#fff"/><circle cx="75.5" cy="${y-1.5}" r="1.4" fill="#fff"/>`;
+  const blush=(c='#ff8fb8',o=.75)=>`<ellipse cx="36" cy="${y+10}" rx="7" ry="4" fill="${c}" opacity="${o}"/><ellipse cx="84" cy="${y+10}" rx="7" ry="4" fill="${c}" opacity="${o}"/>`;
+  const smile=`<path d="M53 ${y+12} q7 7 14 0" ${st}/>`;
+  const heart=(x,yy,r=1,c='#ff3d7f',sw=0)=>`<path transform="translate(${x} ${yy}) scale(${r})" d="M0 5 L-6 -1 A3.5 3.5 0 0 1 0 -5 A3.5 3.5 0 0 1 6 -1 Z" fill="${c}"${sw?` stroke="#fff" stroke-width="${sw}" stroke-linejoin="round"`:''}/>`;
+  switch(e){
+    case 'laugh':return `<path d="M40 ${y+2} q6 -8 12 0" ${st}/><path d="M68 ${y+2} q6 -8 12 0" ${st}/>${blush()}
+      <path d="M50 ${y+9} h20 q0 14 -10 14 q-10 0 -10 -14z" fill="${D}"/><ellipse cx="60" cy="${y+19}" rx="5" ry="3" fill="#ff7eb6"/>
+      <path d="M33 ${y-2} q-3 6 0 8 q3 -2 0 -8" fill="#8cc8ff"/><path d="M87 ${y-2} q-3 6 0 8 q3 -2 0 -8" fill="#8cc8ff"/>`;
+    case 'love':return `${heart(46,y,1.25,'#e0115f',1.4)}${heart(74,y,1.25,'#e0115f',1.4)}${blush('#ff6f96',.8)}${smile}${heart(94,y-30,1,'#ff6f96')}${heart(102,y-40,.7,'#ffb3d1')}`;
+    case 'wink':return `<circle cx="46" cy="${y}" r="4.5" fill="${D}"/><circle cx="47.5" cy="${y-1.5}" r="1.4" fill="#fff"/><path d="M68 ${y} q6 -6 12 0" ${st}/>${blush()}
+      <path d="M53 ${y+12} q7 7 14 0" ${st}/><ellipse cx="64" cy="${y+17}" rx="3.5" ry="4" fill="#ff7eb6"/>
+      <path d="M92 ${y-14} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#ffd966"/>`;
+    case 'surprised':return `<circle cx="46" cy="${y}" r="7" fill="#fff" stroke="${D}" stroke-width="2.5"/><circle cx="74" cy="${y}" r="7" fill="#fff" stroke="${D}" stroke-width="2.5"/>
+      <circle cx="46" cy="${y}" r="3.5" fill="${D}"/><circle cx="74" cy="${y}" r="3.5" fill="${D}"/>
+      <path d="M39 ${y-12} q7 -5 14 0" ${st}/><path d="M67 ${y-12} q7 -5 14 0" ${st}/>${blush()}
+      <ellipse cx="60" cy="${y+16}" rx="5" ry="6" fill="${D}"/>`;
+    case 'sad':return `${dots}<path d="M38 ${y-8} L50 ${y-12}" ${st}/><path d="M70 ${y-12} L82 ${y-8}" ${st}/>${blush('#ff8fb8',.45)}
+      <path d="M45 ${y+5} q-4 8 0 11 q4 -3 0 -11" fill="#8cc8ff"/><path d="M75 ${y+5} q-4 8 0 11 q4 -3 0 -11" fill="#8cc8ff"/>
+      <path d="M53 ${y+17} q7 -6 14 0" ${st}/>`;
+    case 'angry':return `${dots}<path d="M38 ${y-12} L51 ${y-6}" ${st} stroke-width="3.5"/><path d="M69 ${y-6} L82 ${y-12}" ${st} stroke-width="3.5"/>${blush('#ff4d6d',.6)}
+      <path d="M51 ${y+15} q4.5 -5 9 0 q4.5 5 9 0" ${st}/>
+      <g stroke="#e2245b" stroke-width="3" fill="none" stroke-linecap="round"><path d="M86 ${y-34} v5 h-5"/><path d="M94 ${y-34} v5 h5"/><path d="M86 ${y-20} v-5 h-5"/><path d="M94 ${y-20} v-5 h5"/></g>`;
+    case 'sleepy':return `<path d="M40 ${y} q6 5 12 0" ${st}/><path d="M68 ${y} q6 5 12 0" ${st}/>${blush()}
+      <ellipse cx="60" cy="${y+14}" rx="3" ry="3.5" fill="${D}"/>
+      <text x="86" y="${y-18}" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#9b7bd6">z</text><text x="94" y="${y-28}" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#9b7bd6">Z</text>`;
+    default:return `${dots}${blush()}${smile}`;
+  }
+}
 function mascot(who,mood){
   if(who==='kylian') return `<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">
   <ellipse cx="60" cy="113" rx="34" ry="5" fill="#000" opacity=".08"/>
@@ -297,14 +341,14 @@ function mascot(who,mood){
   <g transform="rotate(12 76 40)"><ellipse cx="76" cy="30" rx="11" ry="27" fill="#fff" stroke="#f4b3cf" stroke-width="3"/><ellipse cx="76" cy="32" rx="5" ry="18" fill="#ffc4dc"/></g>
   <ellipse cx="60" cy="74" rx="42" ry="37" fill="#fff" stroke="#f4b3cf" stroke-width="3"/>
   <ellipse cx="48" cy="58" rx="16" ry="8" fill="#fff6fa"/>
-  ${face(mood,72)}<path d="M57 79 l3 3 l3 -3z" fill="#ff7eb6"/></svg>`;
+  ${faceFor(mood,72)}<path d="M57 79 l3 3 l3 -3z" fill="#ff7eb6"/></svg>`;
   return `<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">
   <ellipse cx="60" cy="113" rx="32" ry="5" fill="#000" opacity=".08"/>
   <path d="M60 110 C28 102 14 72 20 52 C26 34 46 32 60 38 C74 32 94 34 100 52 C106 72 92 102 60 110Z" fill="#ff6f96" stroke="#e24c7c" stroke-width="3"/>
   <path d="M34 50 C40 42 50 41 56 44" fill="none" stroke="#ffb1c8" stroke-width="5" stroke-linecap="round"/>
   ${[[34,64],[86,64],[40,92],[80,92],[60,100],[28,80],[92,80]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#ffe08a"/>`).join('')}
   <path d="M60 42 L44 30 L55 31 L48 18 L60 27 L60 12 L66 26 L76 16 L72 30 L84 28 Z" fill="#6cc68c" stroke="#4fa874" stroke-width="2.5" stroke-linejoin="round"/>
-  ${face(mood,68)}</svg>`;
+  ${faceFor(mood,68)}</svg>`;
 }
 function scores(){const s={kylian:0,william:0};for(const e of events)s[e.target]+=e.amount;return s}
 function valid(e){return e&&NAMES[e.target]&&NAMES[e.by]&&e.target!==e.by&&Number.isFinite(e.amount)&&e.amount!==0&&Math.abs(e.amount)<=1000&&Number.isFinite(e.at)}
@@ -407,7 +451,7 @@ $('#reason').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault(
 $('#list').addEventListener('click',async e=>{const b=e.target.closest('.undo');if(!b)return;b.disabled=true;
   try{await api('DELETE','/api/events/'+encodeURIComponent(b.dataset.id));toast('Annulé');await load()}catch(x){if(x.status===401)return relog();toast("Impossible d'annuler");b.disabled=false}});
 $('#more').addEventListener('click',()=>{shown+=30;render()});
-$('#switch').addEventListener('click',()=>{$('#chat').hidden=true;msgs=[];msgsLoaded=false;me=null;token=null;ls.del('kw-me');ls.del('kw-token');render();openOv()});
+$('#switch').addEventListener('click',()=>{$('#chat').hidden=true;$('#stkp').hidden=true;msgs=[];msgsLoaded=false;me=null;token=null;ls.del('kw-me');ls.del('kw-token');render();openOv()});
 setInterval(render,60000);
 
 /* ---------- fleurs ---------- */
@@ -427,13 +471,31 @@ async function loadMsgs(){
     msgs=list;lastIds=new Set(list.map(m=>m.id));
     if(!msgsLoaded&&!ls.get(mseenKey()))ls.set(mseenKey(),String(list.length?list[list.length-1].at:Date.now()));
     msgsLoaded=true;
-    if(fresh.length&&$('#chat').hidden&&$('#notif').hidden)toast(`${NAMES[fresh[fresh.length-1].by]} : ${fresh[fresh.length-1].body.slice(0,40)}`);
+    if(fresh.length&&$('#chat').hidden&&$('#notif').hidden){const f=fresh[fresh.length-1];toast(stkOf(f)?`${NAMES[f.by]} t'a envoyé un sticker`:`${NAMES[f.by]} : ${f.body.slice(0,40)}`)};
     renderChat();
   }catch(e){}
 }
+function stkOf(m){const r=/^\[\[sticker:(kylian|william):([a-z]+)\]\]$/.exec(m.body);return r&&r[1]===m.by&&STKSET.has(r[2])?r[2]:null}
+let stkFor=null;
+function renderStk(){
+  if(!me)return;
+  $('#cemo').innerHTML=mascot(me,'happy');
+  if(stkFor!==me){stkFor=me;$('#stkp').innerHTML=STK.map(([k,l])=>`<button type="button" data-stk="${k}">${mascot(me,k)}${l}</button>`).join('')}
+}
+async function sendMsg(body){
+  if(sending||!me)return false;
+  sending=true;$('#csend').disabled=true;
+  try{await api('POST','/api/message',{body});renderChat.force=true;await loadMsgs();return true}
+  catch(x){if(x.status===401)relog();else toast(x.message||'Message pas envoyé');return false}
+  finally{sending=false;$('#csend').disabled=false}
+}
+$('#cemo').addEventListener('click',()=>{const p=$('#stkp');p.hidden=!p.hidden;$('#cemo').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){renderChat.force=true;renderChat()}});
+$('#stkp').addEventListener('click',async e=>{const b=e.target.closest('[data-stk]');if(!b)return;
+  if(await sendMsg(`[[sticker:${me}:${b.dataset.stk}]]`)){$('#stkp').hidden=true;$('#cemo').setAttribute('aria-expanded','false')}});
 function renderChat(){
   $('#chatbtn').hidden=!me;
   if(!me)return;
+  renderStk();
   const o=OTHER[me];
   $('#cmasc').innerHTML=mascot(o,1);
   $('#cname').firstChild.textContent=NAMES[o];
@@ -450,7 +512,8 @@ function renderChat(){
     const d=new Date(m.at),day=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
     if(day!==lastDay){html+=`<div class="day">${esc(day)}</div>`;lastDay=day;prev=null}
     const gap=prev&&prev.by!==m.by?' gap':'';
-    html+=`<div class="bub ${m.by===me?'me':'them'}${gap}">${esc(m.body)}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`;
+    const sk=stkOf(m);
+    html+=`<div class="bub ${m.by===me?'me':'them'}${gap}${sk?' stk':''}">${sk?mascot(m.by,sk):esc(m.body)}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`;
     prev=m;
   }
   box.innerHTML=html;
@@ -461,11 +524,9 @@ $('#chatbtn').addEventListener('click',openChat);
 $('#cclose').addEventListener('click',()=>{$('#chat').hidden=true;renderChat()});
 $('#cform').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v=$('#cin').value.trim();if(!v||sending||!me)return;
-  sending=true;$('#csend').disabled=true;
-  try{await api('POST','/api/message',{body:v});$('#cin').value='';renderChat.force=true;await loadMsgs()}
-  catch(x){if(x.status===401)return relog();toast(x.message||'Message pas envoyé')}
-  finally{sending=false;$('#csend').disabled=false;$('#cin').focus()}
+  const v=$('#cin').value.trim();if(!v)return;
+  if(await sendMsg(v))$('#cin').value='';
+  $('#cin').focus();
 });
 if(sb){try{sb.channel('kw-live')
   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>loadMsgs())
