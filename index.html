@@ -122,6 +122,32 @@ label.lb{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:99px;font-weight:800;transition:transform .3s;z-index:20;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
+.chatbtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:15;width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:var(--rasp);color:#fff;box-shadow:0 6px 18px rgba(226,69,127,.45);display:flex;align-items:center;justify-content:center}
+.chatbtn[hidden]{display:none}
+.chatbtn svg{width:30px;height:30px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:99px;background:#ffd966;color:#5b2244;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid #fff}
+.badge[hidden]{display:none}
+.chat{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:var(--bg);background-image:radial-gradient(var(--dot) 2.5px,transparent 3px);background-size:26px 26px}
+.chat[hidden]{display:none}
+@media(min-width:700px){.chat{inset:20px 20px 20px auto;width:420px;border-radius:30px;border:3px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}}
+.chead{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:var(--card);border-bottom:3px solid var(--line)}
+.chead .masc{width:46px}
+.chead h2{font-size:21px;font-weight:600;flex:1;text-align:left}
+.chead small{display:block;font-family:Nunito,sans-serif;font-size:12px;color:var(--soft);font-weight:700}
+.cclose{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:20px;font-weight:800}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
+.day{align-self:center;font-size:12px;font-weight:800;color:var(--soft);background:var(--card);padding:3px 12px;border-radius:99px;margin:10px 0 6px}
+.bub{max-width:78%;padding:9px 14px;border-radius:20px;font-size:16px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.bub time{display:block;font-size:11px;opacity:.7;margin-top:2px;text-align:right}
+.bub.me{align-self:flex-end;background:var(--rasp);color:#fff;border-bottom-right-radius:6px}
+.bub.them{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.bub.gap{margin-top:8px}
+.cempty{margin:auto;text-align:center;color:var(--soft);font-weight:700;padding:20px}
+.cform{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:var(--card);border-top:3px solid var(--line)}
+.cform input{flex:1;height:48px;border-radius:99px;border:2px solid var(--line);background:var(--bg);padding:0 18px;font-size:16px}
+.csend{width:48px;height:48px;border-radius:50%;border:0;background:var(--rasp);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.csend svg{width:22px;height:22px}
+.csend:disabled{opacity:.5}
 .notif{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(40,10,30,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
 .notif[hidden]{display:none}
 .ncard{position:relative;z-index:2;width:100%;max-width:360px;background:var(--card);border:3px solid var(--line);border-radius:32px;padding:22px 20px 20px;text-align:center;box-shadow:0 8px 0 var(--line),0 30px 60px rgba(0,0,0,.25)}
@@ -197,6 +223,12 @@ label.lb{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
 <div class="ov bgfx" id="ov">
   <div class="box" id="box"></div>
 </div>
+<button class="chatbtn" id="chatbtn" hidden aria-label="Ouvrir la messagerie"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4.3 21l3.9-2c1.2.4 2.5.6 3.8.6 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg><span class="badge" id="badge" hidden></span></button>
+<section class="chat" id="chat" hidden aria-label="Messagerie">
+  <header class="chead"><div id="cmasc"></div><h2 id="cname">Wyame<small>Messages en direct</small></h2><button class="cclose" id="cclose" aria-label="Fermer">✕</button></header>
+  <div class="msgs" id="msgs"></div>
+  <form class="cform" id="cform"><input id="cin" maxlength="500" placeholder="Écris un message…" enterkeyhint="send" autocomplete="off" aria-label="Message"><button class="csend" id="csend" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg></button></form>
+</section>
 <div class="toast" id="toast" role="status"></div>
 <div class="notif" id="notif" hidden role="dialog" aria-modal="true" aria-labelledby="ntitle">
   <div class="fx" id="fx"></div>
@@ -233,6 +265,15 @@ async function api(method,url,body){
   if(url==='/api/events'){
     const{error}=await sb.rpc('kw_add_event',{p_token:token,p_amount:body.amount,p_reason:body.reason});
     if(error)oops(/session/.test(error.message)?401:500,'Oups, réessaie');return{};
+  }
+  if(url==='/api/messages'){
+    const{data,error}=await sb.from('messages').select('id,by_who,body,at').order('at',{ascending:false}).limit(200);
+    if(error)oops(500,'Erreur');
+    return(data||[]).map(m=>({id:String(m.id),by:m.by_who,body:m.body,at:Date.parse(m.at)}));
+  }
+  if(url==='/api/message'){
+    const{error}=await sb.rpc('kw_send_message',{p_token:token,p_body:body.body});
+    if(error)oops(/session/.test(error.message)?401:500,"Message pas envoyé");return{};
   }
   if(method==='DELETE'){
     const{error}=await sb.rpc('kw_undo_event',{p_token:token,p_id:Number(url.split('/').pop())});
@@ -271,7 +312,7 @@ function ago(t){const d=(Date.now()-t)/1000;if(d<60)return"à l'instant";if(d<36
   return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function pts(n){return Math.abs(n)>1?'pts':'pt'}
 
-function render(){
+function render(){$('#chatbtn').hidden=!me;
   const s=scores();
   for(const w of ['kylian','william']){
     $('#m-'+w).innerHTML=mascot(w,s[w]);
@@ -352,7 +393,7 @@ async function press(k){
   }
 }
 function fail(m){buf='';err=m;drawOv();const d=$('#dots');if(d){d.classList.add('shake')}}
-function login(w,t){me=w;token=t;ls.set('kw-me',w);ls.set('kw-token',t);$('#ov').hidden=true;render();toast(`Coucou ${NAMES[w]} !`);checkNotif()}
+function login(w,t){me=w;token=t;ls.set('kw-me',w);ls.set('kw-token',t);$('#ov').hidden=true;render();toast(`Coucou ${NAMES[w]} !`);checkNotif();msgsLoaded=false;loadMsgs()}
 
 /* ---------- événements ---------- */
 $('#box').addEventListener('click',e=>{const w=e.target.closest('[data-who]');if(w)return pickWho(w.dataset.who);const k=e.target.closest('[data-k]');if(k)press(k.dataset.k)});
@@ -366,7 +407,7 @@ $('#reason').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault(
 $('#list').addEventListener('click',async e=>{const b=e.target.closest('.undo');if(!b)return;b.disabled=true;
   try{await api('DELETE','/api/events/'+encodeURIComponent(b.dataset.id));toast('Annulé');await load()}catch(x){if(x.status===401)return relog();toast("Impossible d'annuler");b.disabled=false}});
 $('#more').addEventListener('click',()=>{shown+=30;render()});
-$('#switch').addEventListener('click',()=>{me=null;token=null;ls.del('kw-me');ls.del('kw-token');render();openOv()});
+$('#switch').addEventListener('click',()=>{$('#chat').hidden=true;msgs=[];msgsLoaded=false;me=null;token=null;ls.del('kw-me');ls.del('kw-token');render();openOv()});
 setInterval(render,60000);
 
 /* ---------- fleurs ---------- */
@@ -374,6 +415,62 @@ setInterval(render,60000);
  const f=(i,side)=>{const s=34+((i*37+side*13)%38),top=4+i*13+((i*7+side*5)%6),x=6+((i*23+side*11)%50),sym=(i+side)%2?'fl':'fl2';
   return `<svg width="${s}" height="${s}" style="top:${top}%;${side?'right':'left'}:${x}px;--fc:${cols[(i+side*2)%cols.length]};animation-delay:-${(i*1.3).toFixed(1)}s;animation-duration:${4+i%3}s"><use href="#${sym}"/></svg>`};
  $('#sl').innerHTML=[0,1,2,3,4,5,6].map(i=>f(i,0)).join('');$('#sr').innerHTML=[0,1,2,3,4,5,6].map(i=>f(i,1)).join('')}
+
+/* ---------- messagerie ---------- */
+let msgs=[],msgsLoaded=false,lastIds=new Set(),sending=false;
+const mseenKey=()=>'kw-mseen-'+me;
+async function loadMsgs(){
+  if(!me)return;
+  try{
+    const list=(await api('GET','/api/messages')).filter(m=>NAMES[m.by]&&Number.isFinite(m.at)).sort((a,b)=>a.at-b.at);
+    const fresh=msgsLoaded?list.filter(m=>!lastIds.has(m.id)&&m.by!==me):[];
+    msgs=list;lastIds=new Set(list.map(m=>m.id));
+    if(!msgsLoaded&&!ls.get(mseenKey()))ls.set(mseenKey(),String(list.length?list[list.length-1].at:Date.now()));
+    msgsLoaded=true;
+    if(fresh.length&&$('#chat').hidden&&$('#notif').hidden)toast(`${NAMES[fresh[fresh.length-1].by]} : ${fresh[fresh.length-1].body.slice(0,40)}`);
+    renderChat();
+  }catch(e){}
+}
+function renderChat(){
+  $('#chatbtn').hidden=!me;
+  if(!me)return;
+  const o=OTHER[me];
+  $('#cmasc').innerHTML=mascot(o,1);
+  $('#cname').firstChild.textContent=NAMES[o];
+  const open=!$('#chat').hidden;
+  if(open&&msgs.length)ls.set(mseenKey(),String(msgs[msgs.length-1].at));
+  const seen=Number(ls.get(mseenKey()))||0;
+  const unread=msgs.filter(m=>m.by!==me&&m.at>seen).length;
+  const b=$('#badge');b.hidden=!unread;b.textContent=unread>9?'9+':unread;
+  if(!open)return;
+  const box=$('#msgs');const near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  if(!msgs.length){box.innerHTML=`<div class="cempty">Aucun message pour l'instant.<br>Dis bonjour à ${NAMES[o]} !</div>`;return}
+  let html='',lastDay='',prev=null;
+  for(const m of msgs){
+    const d=new Date(m.at),day=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    if(day!==lastDay){html+=`<div class="day">${esc(day)}</div>`;lastDay=day;prev=null}
+    const gap=prev&&prev.by!==m.by?' gap':'';
+    html+=`<div class="bub ${m.by===me?'me':'them'}${gap}">${esc(m.body)}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`;
+    prev=m;
+  }
+  box.innerHTML=html;
+  if(near||renderChat.force){box.scrollTop=box.scrollHeight;renderChat.force=false}
+}
+function openChat(){$('#chat').hidden=false;renderChat.force=true;renderChat();loadMsgs()}
+$('#chatbtn').addEventListener('click',openChat);
+$('#cclose').addEventListener('click',()=>{$('#chat').hidden=true;renderChat()});
+$('#cform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=$('#cin').value.trim();if(!v||sending||!me)return;
+  sending=true;$('#csend').disabled=true;
+  try{await api('POST','/api/message',{body:v});$('#cin').value='';renderChat.force=true;await loadMsgs()}
+  catch(x){if(x.status===401)return relog();toast(x.message||'Message pas envoyé')}
+  finally{sending=false;$('#csend').disabled=false;$('#cin').focus()}
+});
+if(sb){try{sb.channel('kw-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>loadMsgs())
+  .on('postgres_changes',{event:'*',schema:'public',table:'events'},()=>load())
+  .subscribe()}catch(e){}}
 
 /* ---------- notification ---------- */
 let notifUntil=0;
@@ -418,8 +515,9 @@ render();
 const saved=ls.get('kw-me'),savedT=ls.get('kw-token');
 if(saved&&NAMES[saved]&&savedT){me=saved;token=savedT;$('#ov').hidden=true;render()}else openOv();
 load();
-setInterval(()=>{if(!document.hidden)load()},4000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(()=>{if(!document.hidden){load();loadMsgs()}},4000);
+loadMsgs();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMsgs()}});
 }
 </script>
 </body>
