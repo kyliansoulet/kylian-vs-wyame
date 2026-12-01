@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kylian vs Wyame</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="K vs W">
+<meta name="theme-color" content="#ff8fb8">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre, joueur, kawaii — un jeu entre deux collègues
+   IDEA: un carnet d'autocollants rose où chaque mascotte tient le score
+   PICTURE: les deux mascottes originales (lapin Mochi, fraise Fraisi) avec leurs scores
+   COLOUR and TYPE: rose bonbon dominant, framboise pour l'action, menthe en accent ; Fredoka + Nunito
+   LAYOUT: deux cartes côte à côte, panneau d'action dessous, historique en liste */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff1f6,#24111e);--card:light-dark(#ffffff,#33192b);--ink:light-dark(#5b2244,#ffe4f0);
+--soft:light-dark(#a0617f,#d8a2be);--rasp:light-dark(#e2457f,#ff86b3);--pink:light-dark(#ffb3d1,#7a3a5e);
+--line:light-dark(#ffd3e5,#4d2741);--mint:light-dark(#3fae74,#7fd6a6);--dot:light-dark(#ffffffcc,#ffffff14);--dot2:light-dark(#ff9cc533,#ff86b322);
+--g1:light-dark(#ffe1ee,#2a1222);--g2:light-dark(#fff0d9,#2b1630);--g3:light-dark(#f1e1ff,#1f1430);--g4:light-dark(#ffd6e6,#331526);
+--b1:light-dark(#ffb3d1,#7a2a55);--b2:light-dark(#d9c2ff,#4b2a7a);--b3:light-dark(#ffe0a8,#6b3a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.bgfx{background:linear-gradient(120deg,var(--g1),var(--g2),var(--g3),var(--g4),var(--g1));background-size:400% 400%;animation:flow 18s ease infinite;background-attachment:fixed}
+.bgfx::before{content:"";position:fixed;inset:-60px;pointer-events:none;z-index:0;
+background-image:radial-gradient(var(--dot) 2.5px,transparent 3px),radial-gradient(var(--dot2) 1.5px,transparent 2px);
+background-size:30px 30px,46px 46px;background-position:0 0,15px 20px;animation:drift 20s linear infinite;opacity:.9}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes drift{to{transform:translate(60px,60px)}}
+.blob{position:fixed;border-radius:50%;filter:blur(40px);opacity:.55;pointer-events:none;z-index:0;animation:float 14s ease-in-out infinite alternate}
+.b1{width:300px;height:300px;background:var(--b1);top:-80px;left:10%}
+.b2{width:260px;height:260px;background:var(--b2);bottom:-60px;right:8%;animation-duration:17s}
+.b3{width:200px;height:200px;background:var(--b3);top:40%;left:45%;animation-duration:21s}
+@keyframes float{to{transform:translate(70px,-50px) scale(1.15)}}
+.wrap,.toast{position:relative;z-index:2}
+.side{position:fixed;top:0;bottom:0;width:120px;pointer-events:none;z-index:1}
+.side.l{left:0}.side.r{right:0}
+.side svg{position:absolute;animation:sway 5s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(14deg) scale(1.06)}}
+@media(max-width:900px){.side{width:70px}.side svg{transform:scale(.7)}.side{opacity:.75}}
+@media(max-width:600px){.side{width:44px;opacity:.6}}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 60px}
+header{text-align:center;margin-bottom:22px}
+header h1{font-size:clamp(34px,8vw,50px);font-weight:700;color:var(--rasp);text-wrap:balance}
+header h1 .vs{display:inline-block;font-size:.5em;vertical-align:.35em;background:var(--rasp);color:#fff;border-radius:14px;padding:2px 12px;margin:0 .15em;transform:rotate(-6deg)}
+header p{margin:6px 0 0;color:var(--soft);font-weight:700}
+.status{text-align:center;color:var(--soft);font-weight:700;min-height:0}
+.status:empty{display:none}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,20px)}
+.card{background:var(--card);border:3px solid var(--line);border-radius:30px;padding:16px 10px 18px;text-align:center;position:relative;box-shadow:0 6px 0 var(--line)}
+.card.me{border-style:dashed}
+.masc{width:clamp(96px,26vw,140px);aspect-ratio:1;margin:0 auto;display:block}
+.card h2{font-size:clamp(20px,5vw,26px);font-weight:600;margin-top:4px}
+.score{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(42px,12vw,68px);line-height:1;color:var(--rasp);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.score small{font-size:.32em;color:var(--soft);margin-left:4px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 12px;border-radius:99px;background:var(--bg);color:var(--soft);margin-top:6px}
+.card.other .tag{background:var(--rasp);color:#fff}
+.bounce{animation:bn .6s ease}
+@keyframes bn{30%{transform:translateY(-12px) scale(1.06)}60%{transform:translateY(2px) scale(.98)}}
+.panel{margin-top:24px;background:var(--card);border:3px solid var(--line);border-radius:30px;padding:clamp(16px,4vw,26px);box-shadow:0 6px 0 var(--line)}
+.panel h3{font-size:22px;font-weight:600}
+.panel p.hint{margin:4px 0 14px;color:var(--soft);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-width:52px;height:44px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 14px}
+.chip[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.chips input{width:96px;height:44px;border-radius:99px;border:2px solid var(--line);background:var(--bg);text-align:center;font-size:16px;font-weight:800}
+label.lb{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
+.reason{width:100%;height:48px;border-radius:18px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:16px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.big{height:56px;border-radius:20px;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;border:3px solid var(--rasp)}
+.minus{background:var(--card);color:var(--rasp)}
+.plus{background:var(--rasp);color:#fff}
+.big:disabled{opacity:.5;cursor:wait}
+.hist{margin-top:28px}
+.hist h3{font-size:22px;font-weight:600;margin-bottom:10px}
+.hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.pill{font-family:Fredoka,sans-serif;font-weight:700;font-size:17px;min-width:56px;text-align:center;padding:6px 8px;border-radius:14px;white-space:nowrap}
+.pill.up{background:light-dark(#e3f7ec,#1f3a2c);color:var(--mint)}
+.pill.down{background:light-dark(#ffe3ee,#4a1f36);color:var(--rasp)}
+.hist .t{font-weight:700}
+.hist .r{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.hist .w{font-size:13px;color:var(--soft);white-space:nowrap;text-align:right}
+.undo{display:block;margin-top:4px;margin-left:auto;border:0;background:none;color:var(--rasp);font-weight:800;font-size:13px;padding:6px 0;min-height:32px}
+.empty{text-align:center;color:var(--soft);padding:20px;border:2px dashed var(--line);border-radius:20px}
+.more{display:block;margin:12px auto 0;height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 20px}
+.foot{text-align:center;margin-top:30px}
+.link{border:0;background:none;color:var(--soft);font-weight:800;text-decoration:underline;min-height:44px}
+.ov{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.ov[hidden]{display:none}
+.box{width:100%;max-width:420px;text-align:center}
+.box h2{font-size:clamp(28px,7vw,38px);color:var(--rasp);font-weight:700}
+.box p{color:var(--soft);font-weight:700;margin:8px 0 18px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.who button{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:14px 8px;box-shadow:0 5px 0 var(--line);font-family:Fredoka,sans-serif;font-size:21px;font-weight:600}
+.who .masc{width:100px}
+.dots{display:flex;justify-content:center;gap:14px;margin:4px 0 18px}
+.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--rasp)}
+.dots i.on{background:var(--rasp)}
+.shake{animation:sk .4s}
+@keyframes sk{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center}
+.pad button{height:72px;border-radius:50%;border:3px solid var(--line);background:var(--card);font-family:Fredoka,sans-serif;font-size:26px;font-weight:600;box-shadow:0 4px 0 var(--line)}
+.pad button.s{font-size:15px;font-family:Nunito,sans-serif;font-weight:800;border-radius:24px}
+.err{color:var(--rasp);font-weight:800;min-height:26px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:99px;font-weight:800;transition:transform .3s;z-index:20;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.bounce,.shake,.bgfx,.bgfx::before,.blob,.side svg{animation:none}.toast{transition:none}}
+@media(max-width:420px){.pad{grid-template-columns:repeat(3,64px)}.pad button{height:64px}}
+</style>
+</head>
+<body class="bgfx">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fl" viewBox="0 0 60 60"><g fill="var(--fc)" stroke="#0000001a" stroke-width="1"><circle cx="30" cy="14" r="11"/><circle cx="45" cy="25" r="11"/><circle cx="39" cy="43" r="11"/><circle cx="21" cy="43" r="11"/><circle cx="15" cy="25" r="11"/></g><circle cx="30" cy="30" r="8" fill="#ffd966"/><circle cx="27" cy="27" r="2.5" fill="#fff" opacity=".7"/></symbol>
+<symbol id="fl2" viewBox="0 0 60 60"><g fill="var(--fc)"><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(0 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(45 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(90 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(135 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(180 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(225 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(270 30 30)"/><ellipse cx="30" cy="13" rx="6" ry="12" transform="rotate(315 30 30)"/></g><circle cx="30" cy="30" r="7" fill="#fff3b0"/></symbol>
+</defs></svg>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="side l" id="sl"></div><div class="side r" id="sr"></div>
+<div class="wrap">
+  <header>
+    <h1>Kylian <span class="vs">vs</span> Wyame</h1>
+    <p>Le tableau des points</p>
+  </header>
+  <p class="status" id="status">Chargement des points…</p>
+  <section class="board">
+    <article class="card" id="c-kylian"><div class="m" id="m-kylian"></div><h2>Kylian</h2><div class="score" id="s-kylian">0<small>pts</small></div><span class="tag" id="t-kylian"></span></article>
+    <article class="card" id="c-william"><div class="m" id="m-william"></div><h2>Wyame</h2><div class="score" id="s-william">0<small>pts</small></div><span class="tag" id="t-william"></span></article>
+  </section>
+  <section class="panel" id="panel" hidden>
+    <h3 id="p-title">Les points de Wyame</h3>
+    <p class="hint" id="p-hint">Tu ne peux pas toucher à tes propres points, seulement aux siens.</p>
+    <div class="chips" id="chips">
+      <button class="chip" data-v="1" aria-pressed="true">1</button>
+      <button class="chip" data-v="2" aria-pressed="false">2</button>
+      <button class="chip" data-v="5" aria-pressed="false">5</button>
+      <button class="chip" data-v="10" aria-pressed="false">10</button>
+      <input id="amt" type="number" inputmode="numeric" min="1" max="100" value="1" aria-label="Nombre de points">
+    </div>
+    <label class="lb" for="reason">Pourquoi ? <span style="font-weight:500">(facultatif)</span></label>
+    <input class="reason" id="reason" maxlength="80" placeholder="Qu'est-ce qu'il s'est passé ?">
+    <div class="acts">
+      <button class="big minus" id="minus">− Retirer</button>
+      <button class="big plus" id="plus">+ Ajouter</button>
+    </div>
+  </section>
+  <section class="hist">
+    <h3>Historique</h3>
+    <ul id="list"></ul>
+    <button class="more" id="more" hidden>Voir plus</button>
+  </section>
+  <div class="foot"><button class="link" id="switch">Changer d'utilisateur</button></div>
+</div>
+
+<div class="ov bgfx" id="ov">
+  <div class="box" id="box"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const NAMES={kylian:'Kylian',william:'Wyame'};
+const OTHER={kylian:'william',william:'kylian'};
+const $=s=>document.querySelector(s);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=null,me=null,events=[],pins={},pinsLoaded=false,shown=30,busy=false;
+const CFG=window.KW_CONFIG||{};
+const sb=window.supabase&&CFG.url&&/^https:\/\//.test(CFG.url)?window.supabase.createClient(CFG.url,CFG.key):null;
+function oops(st,msg){const e=new Error(msg);e.status=st;throw e}
+async function api(method,url,body){
+  if(!sb)oops(0,'Config manquante');
+  if(url==='/api/state'){
+    const [ev,ps]=await Promise.all([sb.from('events').select('id,target,by_who,amount,reason,at').order('at',{ascending:false}).limit(1000),sb.rpc('kw_pins_status')]);
+    if(ev.error||ps.error)oops(500,'Erreur');
+    return{pins:ps.data||{},events:(ev.data||[]).map(e=>({id:e.id,target:e.target,by:e.by_who,amount:e.amount,reason:e.reason,at:Date.parse(e.at)}))};
+  }
+  if(url==='/api/login'){
+    const{data,error}=await sb.rpc('kw_login',{p_who:body.who,p_pin:body.pin});
+    if(error)oops(/bloque/.test(error.message)?429:500,'Erreur');
+    if(!data)oops(401,'Code incorrect');return{token:data};
+  }
+  if(url==='/api/pin'){
+    const{data,error}=await sb.rpc('kw_create_pin',{p_who:body.who,p_pin:body.pin});
+    if(error)oops(/existe/.test(error.message)?409:500,'Erreur');return{token:data};
+  }
+  if(url==='/api/events'){
+    const{error}=await sb.rpc('kw_add_event',{p_token:token,p_amount:body.amount,p_reason:body.reason});
+    if(error)oops(/session/.test(error.message)?401:500,'Oups, réessaie');return{};
+  }
+  if(method==='DELETE'){
+    const{error}=await sb.rpc('kw_undo_event',{p_token:token,p_id:Number(url.split('/').pop())});
+    if(error)oops(/session/.test(error.message)?401:403,"Trop tard pour annuler");return{};
+  }
+}
+
+let stage='who',pinWho=null,buf='',first='',err='';
+
+function face(mood,y){
+  const m=mood>=0?`M53 ${y+12} q7 7 14 0`:`M53 ${y+16} q7 -6 14 0`;
+  return `<circle cx="46" cy="${y}" r="4.5" fill="#4a2338"/><circle cx="74" cy="${y}" r="4.5" fill="#4a2338"/>
+  <circle cx="47.5" cy="${y-1.5}" r="1.4" fill="#fff"/><circle cx="75.5" cy="${y-1.5}" r="1.4" fill="#fff"/>
+  <ellipse cx="36" cy="${y+10}" rx="7" ry="4" fill="#ff8fb8" opacity=".75"/><ellipse cx="84" cy="${y+10}" rx="7" ry="4" fill="#ff8fb8" opacity=".75"/>
+  <path d="${m}" fill="none" stroke="#4a2338" stroke-width="3" stroke-linecap="round"/>`;
+}
+function mascot(who,mood){
+  if(who==='kylian') return `<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">
+  <ellipse cx="60" cy="113" rx="34" ry="5" fill="#000" opacity=".08"/>
+  <g transform="rotate(-10 44 40)"><ellipse cx="44" cy="30" rx="11" ry="27" fill="#fff" stroke="#f4b3cf" stroke-width="3"/><ellipse cx="44" cy="32" rx="5" ry="18" fill="#ffc4dc"/></g>
+  <g transform="rotate(12 76 40)"><ellipse cx="76" cy="30" rx="11" ry="27" fill="#fff" stroke="#f4b3cf" stroke-width="3"/><ellipse cx="76" cy="32" rx="5" ry="18" fill="#ffc4dc"/></g>
+  <ellipse cx="60" cy="74" rx="42" ry="37" fill="#fff" stroke="#f4b3cf" stroke-width="3"/>
+  <ellipse cx="48" cy="58" rx="16" ry="8" fill="#fff6fa"/>
+  ${face(mood,72)}<path d="M57 79 l3 3 l3 -3z" fill="#ff7eb6"/></svg>`;
+  return `<svg class="masc" viewBox="0 0 120 120" aria-hidden="true">
+  <ellipse cx="60" cy="113" rx="32" ry="5" fill="#000" opacity=".08"/>
+  <path d="M60 110 C28 102 14 72 20 52 C26 34 46 32 60 38 C74 32 94 34 100 52 C106 72 92 102 60 110Z" fill="#ff6f96" stroke="#e24c7c" stroke-width="3"/>
+  <path d="M34 50 C40 42 50 41 56 44" fill="none" stroke="#ffb1c8" stroke-width="5" stroke-linecap="round"/>
+  ${[[34,64],[86,64],[40,92],[80,92],[60,100],[28,80],[92,80]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#ffe08a"/>`).join('')}
+  <path d="M60 42 L44 30 L55 31 L48 18 L60 27 L60 12 L66 26 L76 16 L72 30 L84 28 Z" fill="#6cc68c" stroke="#4fa874" stroke-width="2.5" stroke-linejoin="round"/>
+  ${face(mood,68)}</svg>`;
+}
+function scores(){const s={kylian:0,william:0};for(const e of events)s[e.target]+=e.amount;return s}
+function valid(e){return e&&NAMES[e.target]&&NAMES[e.by]&&e.target!==e.by&&Number.isFinite(e.amount)&&e.amount!==0&&Math.abs(e.amount)<=100&&Number.isFinite(e.at)}
+function ago(t){const d=(Date.now()-t)/1000;if(d<60)return"à l'instant";if(d<3600)return`il y a ${Math.floor(d/60)} min`;if(d<86400)return`il y a ${Math.floor(d/3600)} h`;
+  return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function pts(n){return Math.abs(n)>1?'pts':'pt'}
+
+function render(){
+  const s=scores();
+  for(const w of ['kylian','william']){
+    $('#m-'+w).innerHTML=mascot(w,s[w]);
+    $('#s-'+w).innerHTML=`${s[w]}<small>${pts(s[w])}</small>`;
+    const c=$('#c-'+w);c.classList.toggle('me',me===w);c.classList.toggle('other',!!me&&me!==w);
+    $('#t-'+w).textContent=!me?'':me===w?"C'est toi · pas touche":'Tu gères ses points';
+  }
+  const p=$('#panel');p.hidden=!me;
+  if(me){const o=NAMES[OTHER[me]];$('#p-title').textContent=`Les points de ${o}`;
+    $('#p-hint').textContent=`Tu ne peux pas toucher à tes propres points, seulement à ceux de ${o}.`;
+    $('#reason').placeholder=me==='william'?"Qu'est-ce que Kyky a fait de mal ?":"Qu'est-ce que Wyame a fait ?"}
+  const list=$('#list');
+  if(!events.length){list.innerHTML=`<li class="empty" style="display:block">Aucun point pour l'instant. Le premier qui fait une bêtise…</li>`}
+  else list.innerHTML=events.slice(0,shown).map(e=>{
+    const up=e.amount>0,a=Math.abs(e.amount);
+    const canUndo=e.by===me&&Date.now()-e.at<10*60*1000;
+    return `<li><span class="pill ${up?'up':'down'}">${up?'+':'−'}${a}</span>
+    <div><div class="t">${NAMES[e.by]} a ${up?'donné':'retiré'} ${a} ${pts(a)} à ${NAMES[e.target]}</div>${e.reason?`<div class="r">« ${esc(e.reason)} »</div>`:''}</div>
+    <div class="w">${esc(ago(e.at))}${canUndo?`<button class="undo" data-id="${esc(e.id)}">Annuler</button>`:''}</div></li>`}).join('');
+  $('#more').hidden=events.length<=shown;
+}
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+function setStatus(t){$('#status').textContent=t}
+
+function getAmt(){let v=Math.round(Number($('#amt').value));if(!Number.isFinite(v)||v<1)v=1;if(v>100)v=100;$('#amt').value=v;return v}
+async function apply(sign){
+  if(!me||busy)return;
+  const target=OTHER[me],amt=getAmt(),reason=$('#reason').value.trim().slice(0,80);
+  busy=true;$('#plus').disabled=$('#minus').disabled=true;
+  try{
+    await api('POST','/api/events',{amount:sign*amt,reason});
+    $('#reason').value='';
+    const c=$('#c-'+target);c.classList.remove('bounce');void c.offsetWidth;c.classList.add('bounce');
+    toast(`${sign>0?'+':'−'}${amt} ${pts(amt)} pour ${NAMES[target]}`);
+    await load();
+  }catch(e){if(e.status===401)return relog();toast(e.message||'Oups, réessaie')}
+  finally{busy=false;$('#plus').disabled=$('#minus').disabled=false}
+}
+function relog(){me=null;token=null;ls.del('kw-me');ls.del('kw-token');render();openOv();toast('Reconnecte-toi')}
+
+/* ---------- connexion par code ---------- */
+function openOv(){stage='who';buf='';err='';$('#ov').hidden=false;drawOv()}
+function drawOv(){
+  const box=$('#box');
+  if(stage==='who'){
+    box.innerHTML=`<h2>Coucou !</h2><p>Qui es-tu ?</p><div class="who">
+    <button data-who="kylian">${mascot('kylian',1)}Kylian</button><button data-who="william">${mascot('william',1)}Wyame</button></div>
+    <p class="note">Ton choix reste retenu sur ce téléphone.</p>`;return}
+  const t={enter:'Ton code',create:'Crée ton code',confirm:'Confirme ton code'}[stage];
+  const sub={enter:`Salut ${NAMES[pinWho]}, tape tes 4 chiffres.`,create:'4 chiffres, à garder pour toi.',confirm:'Retape les mêmes 4 chiffres.'}[stage];
+  box.innerHTML=`${mascot(pinWho,1)}<h2>${t}</h2><p>${sub}</p>
+  <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<buf.length?'on':''}"></i>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}
+  <button class="s" data-k="back">Retour</button><button data-k="0">0</button><button class="s" data-k="del">Effacer</button></div>
+  <div class="err">${esc(err)}</div>`;
+}
+function pickWho(w){
+  if(!pinsLoaded){err='';stage='who';toast('Une seconde, ça charge…');return}
+  pinWho=w;buf='';err='';stage=pins[w]?'enter':'create';drawOv();
+}
+async function press(k){
+  if(k==='back'){stage='who';drawOv();return}
+  if(k==='del'){buf=buf.slice(0,-1);err='';drawOv();return}
+  if(buf.length>=4)return;
+  buf+=k;err='';drawOv();
+  if(buf.length<4)return;
+  const pin=buf;
+  if(stage==='enter'){
+    try{const r=await api('POST','/api/login',{who:pinWho,pin});login(pinWho,r.token)}
+    catch(e){fail(e.status===429?'Trop d\'essais, attends 30 secondes':e.status===401?'Code incorrect':'Pas de connexion, réessaie')}
+  }else if(stage==='create'){first=pin;buf='';stage='confirm';drawOv()}
+  else if(stage==='confirm'){
+    if(pin!==first){stage='create';fail('Les codes ne collent pas, recommence');return}
+    try{const r=await api('POST','/api/pin',{who:pinWho,pin});pins[pinWho]=true;login(pinWho,r.token)}
+    catch(e){if(e.status===409){pins[pinWho]=true;stage='enter';fail('Un code existe déjà pour ce prénom')}else fail("Impossible d'enregistrer le code")}
+  }
+}
+function fail(m){buf='';err=m;drawOv();const d=$('#dots');if(d){d.classList.add('shake')}}
+function login(w,t){me=w;token=t;ls.set('kw-me',w);ls.set('kw-token',t);$('#ov').hidden=true;render();toast(`Coucou ${NAMES[w]} !`)}
+
+/* ---------- événements ---------- */
+$('#box').addEventListener('click',e=>{const w=e.target.closest('[data-who]');if(w)return pickWho(w.dataset.who);const k=e.target.closest('[data-k]');if(k)press(k.dataset.k)});
+document.addEventListener('keydown',e=>{if($('#ov').hidden||stage==='who')return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del')});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#amt').value=b.dataset.v;syncChips()});
+function syncChips(){const v=$('#amt').value;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===v)))}
+$('#amt').addEventListener('input',syncChips);
+$('#plus').addEventListener('click',()=>apply(1));
+$('#minus').addEventListener('click',()=>apply(-1));
+$('#reason').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('#list').addEventListener('click',async e=>{const b=e.target.closest('.undo');if(!b)return;b.disabled=true;
+  try{await api('DELETE','/api/events/'+encodeURIComponent(b.dataset.id));toast('Annulé');await load()}catch(x){if(x.status===401)return relog();toast("Impossible d'annuler");b.disabled=false}});
+$('#more').addEventListener('click',()=>{shown+=30;render()});
+$('#switch').addEventListener('click',()=>{me=null;token=null;ls.del('kw-me');ls.del('kw-token');render();openOv()});
+setInterval(render,60000);
+
+/* ---------- fleurs ---------- */
+{const cols=['#ff8fb8','#ffffff','#c9a8ff','#ffb4a2','#ff6f96','#ffd1e3'];
+ const f=(i,side)=>{const s=34+((i*37+side*13)%38),top=4+i*13+((i*7+side*5)%6),x=6+((i*23+side*11)%50),sym=(i+side)%2?'fl':'fl2';
+  return `<svg width="${s}" height="${s}" style="top:${top}%;${side?'right':'left'}:${x}px;--fc:${cols[(i+side*2)%cols.length]};animation-delay:-${(i*1.3).toFixed(1)}s;animation-duration:${4+i%3}s"><use href="#${sym}"/></svg>`};
+ $('#sl').innerHTML=[0,1,2,3,4,5,6].map(i=>f(i,0)).join('');$('#sr').innerHTML=[0,1,2,3,4,5,6].map(i=>f(i,1)).join('')}
+
+/* ---------- démarrage ---------- */
+async function load(){
+  try{
+    const st=await api('GET','/api/state');
+    pins=st.pins||{};pinsLoaded=true;
+    events=(st.events||[]).map(e=>({...e,id:String(e.id)})).filter(valid).sort((a,b)=>b.at-a.at);
+    setStatus('');render();
+  }catch(e){setStatus(e.status===0?'Il manque la config Supabase dans config.js.':'Pas de connexion… on réessaie.')}
+}
+render();
+const saved=ls.get('kw-me'),savedT=ls.get('kw-token');
+if(saved&&NAMES[saved]&&savedT){me=saved;token=savedT;$('#ov').hidden=true;render()}else openOv();
+load();
+setInterval(()=>{if(!document.hidden)load()},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
