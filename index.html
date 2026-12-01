@@ -150,7 +150,7 @@ label.lb{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
 .cemo[aria-expanded=true]{border-color:var(--rasp);background:var(--pink)}
 .stkp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px;background:var(--card);border-top:3px solid var(--line)}
 .stkp[hidden]{display:none}
-.stkp button{border:0;background:var(--bg);border-radius:18px;padding:6px 2px 4px;font-size:12px;font-weight:800;color:var(--soft)}
+.stkp button{border:0;background:var(--bg);border-radius:18px;padding:6px 2px;display:flex;justify-content:center}
 .stkp .masc{width:100%;max-width:70px}
 .bub.stk{background:none;border:0;padding:0;color:var(--ink)}
 .bub.stk .masc{width:120px}
@@ -480,7 +480,7 @@ let stkFor=null;
 function renderStk(){
   if(!me)return;
   $('#cemo').innerHTML=mascot(me,'happy');
-  if(stkFor!==me){stkFor=me;$('#stkp').innerHTML=STK.map(([k,l])=>`<button type="button" data-stk="${k}">${mascot(me,k)}${l}</button>`).join('')}
+  if(stkFor!==me){stkFor=me;$('#stkp').innerHTML=STK.map(([k,l])=>`<button type="button" data-stk="${k}" aria-label="${l}">${mascot(me,k)}</button>`).join('')}
 }
 async function sendMsg(body){
   if(sending||!me)return false;
